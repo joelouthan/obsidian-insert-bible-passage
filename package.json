@@ -1,0 +1,19 @@
+{
+  "name": "obsidian-insert-bible-passage",
+  "version": "0.1.0",
+  "description": "Obsidian plugin: search the Bible in your vault and insert a passage at the cursor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && node esbuild.config.mjs",
+    "test": "node --test test/*.test.ts",
+    "install-plugin": "npm run build && mkdir -p \"$VAULT/.obsidian/plugins/insert-bible-passage\" && cp main.js manifest.json \"$VAULT/.obsidian/plugins/insert-bible-passage/\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "builtin-modules": "^5.5.0",
+    "esbuild": "^0.28.2",
+    "obsidian": "^1.16.0",
+    "typescript": "^7.0.2"
+  }
+}
