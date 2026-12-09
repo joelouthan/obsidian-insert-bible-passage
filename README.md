@@ -38,6 +38,16 @@ John 3:16–17 For God loved the world in this way: He gave his one and only Son
 
 The output is plain Markdown plus `<sup>`, so it renders the same in Obsidian and in static site generators such as mdBook, Jekyll, and Hugo. Your last choice is offered first next time.
 
+### Lists of passages
+
+A list of references inserts one passage per reference, each in the chosen format, separated by a blank line. Where a reference skips verses, plain text and blockquotes put an ellipsis (…) in the gap. Long passages show it by their verse numbers.
+
+```markdown
+>Isaiah 8:20 Go to God’s instruction and testimony! If they do not speak according to this word, there will be no dawn for them.
+
+>Luke 16:29, 31 “But Abraham said, ‘They have Moses and the prophets; they should listen to them.’ … “But he told him, ‘If they don’t listen to Moses and the prophets, they will not be persuaded if someone rises from the dead.’”
+```
+
 ## Searching
 
 | Type | Finds |
@@ -48,12 +58,16 @@ The output is plain Markdown plus `<sup>`, so it renders the same in Obsidian an
 | `Psalm 23` | A whole chapter |
 | `Romans 8-9` | Several whole chapters |
 | `Jude 3` | A verse of a one-chapter book (Obadiah, Philemon, 2 John, 3 John, Jude) |
+| `Luke 16:29, 31` | Separate verses of one chapter, as one passage |
+| `2 Tim. 3:15–17; Is. 8:20; Eph. 2:20` | Several passages, separated by semicolons |
 | `faith hope love` | Verses containing all the words, in any order. Verses with the words in that order come first. |
 | `"the word became flesh"` | Verses containing that exact phrase |
 
 Book names follow common usage: `Gen`, `Ex`, `Ps`, `Mt`, `Jn`, `1 Cor`, `1Cor`, `I Corinthians`, `First Corinthians`, `Rev`, and so on. Word search ignores case and punctuation and matches the last word as you type it, so `eternal li` already finds "eternal life". Up to 100 verses are listed.
 
-If text is selected when you run the command, it's used as the search. Select a reference you've typed, run the command, and the passage replaces it.
+In a list, a semicolon starts a new reference and a comma continues the same one. A reference without a book uses the book before it: `John 3:16; 4:1` is John 3:16 and John 4:1. After a verse, a number following a comma is another verse in the same chapter: in `Luke 16:29, 31`, the 31 is verse 31.
+
+If text is selected when you run the command, it's used as the search. Select a reference or a list of references you've typed, run the command, and the passages replace it.
 
 ## Your Bible files
 
@@ -129,7 +143,7 @@ Download `main.js` and `manifest.json` from the [latest release](../../releases/
 
 - Only English book names are recognized, and only the 66-book Protestant canon.
 - One translation at a time: the one in the **Bible folder**.
-- A search finds one passage or range at a time. Lists such as `John 3:16, 18` aren't supported; search each part separately.
+- A list is all or nothing: if one reference in it doesn't exist in your Bible, the list isn't found.
 - Notes are needed for every chapter you quote. A missing chapter simply isn't found.
 
 ## Development

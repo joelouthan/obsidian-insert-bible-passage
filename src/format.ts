@@ -40,13 +40,17 @@ export function cleanVerse(text: string, o: Pick<FormatOptions, "smartPunctuatio
   return o.smartPunctuation ? smarten(t) : t;
 }
 
-/** The text to insert for a passage. */
+/** The text to insert for one passage. */
 export function format(passage: Passage, fmt: FormatId, o: FormatOptions): string {
   const { ref, verses } = passage;
   const body = verses.map((x) => cleanVerse(x.text, o));
   if (fmt === "plain" || fmt === "block") {
-    // No space after a verse that ends in a dash: "the Holy Spirit—that I have…"
-    const joined = body.reduce((acc, t) => (!acc ? t : /[—–-]$/.test(acc) ? acc + t : acc + " " + t), "");
+    // An ellipsis where verses are skipped (Luke 16:29, 31), and no space after a verse that
+    // ends in a dash: "the Holy Spirit—that I have…"
+    const joined = body.reduce(
+      (acc, t, i) => (!acc ? t : verses[i].gap ? `${acc} … ${t}` : /[—–-]$/.test(acc) ? acc + t : `${acc} ${t}`),
+      "",
+    );
     return `${fmt === "block" ? ">" : ""}${ref} ${joined}`;
   }
   const multiChapter = verses[0].ch !== verses[verses.length - 1].ch;
@@ -57,4 +61,9 @@ export function format(passage: Passage, fmt: FormatId, o: FormatOptions): strin
   });
   const out = [ref, ...lines].join("\n\n");
   return o.longBlockquote ? out.split("\n").map((l) => ">" + l).join("\n") : out;
+}
+
+/** The text to insert for several passages: each formatted on its own, separated by a blank line. */
+export function formatAll(passages: Passage[], fmt: FormatId, o: FormatOptions): string {
+  return passages.map((p) => format(p, fmt, o)).join("\n\n");
 }

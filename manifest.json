@@ -1,7 +1,7 @@
 {
   "id": "insert-bible-passage",
   "name": "Insert Bible Passage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.5.7",
   "description": "Search the Bible in your vault by reference or by words, then insert the passage at the cursor as plain text, a blockquote, or verse by verse.",
   "author": "Joseph Louthan",

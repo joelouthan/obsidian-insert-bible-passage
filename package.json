@@ -1,6 +1,6 @@
 {
   "name": "obsidian-insert-bible-passage",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Obsidian plugin: search the Bible in your vault and insert a passage at the cursor",
   "private": true,
   "type": "module",

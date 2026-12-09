@@ -1,6 +1,6 @@
 import { type App, type Editor, Notice, Plugin, PluginSettingTab, Setting, SuggestModal, type TAbstractFile, TFile, normalizePath } from "obsidian";
 import { BibleIndex, chapterOf, parseChapter, type Passage } from "./bible.ts";
-import { FORMATS, type FormatId, type FormatOptions, cleanVerse, format } from "./format.ts";
+import { FORMATS, type FormatId, type FormatOptions, cleanVerse, formatAll } from "./format.ts";
 
 interface Settings extends FormatOptions {
   folder: string;
@@ -35,7 +35,7 @@ export default class InsertBiblePassagePlugin extends Plugin {
           return;
         }
         const sel = editor.getSelection().trim();
-        new PassageModal(this, editor, sel.length < 60 ? sel : "").open();
+        new PassageModal(this, editor, sel.length <= 500 ? sel : "").open();
       },
     });
 
@@ -99,14 +99,14 @@ export default class InsertBiblePassagePlugin extends Plugin {
   }
 }
 
-class PassageModal extends SuggestModal<Passage> {
+class PassageModal extends SuggestModal<Passage[]> {
   constructor(
     private plugin: InsertBiblePassagePlugin,
     private editor: Editor,
     private initial: string,
   ) {
     super(plugin.app);
-    this.setPlaceholder('Reference (John 3:16-18, Ps 23, Rom 8:38-9:2) or words ("exact phrase")');
+    this.setPlaceholder('References (John 3:16-18; Ps 23; Luke 16:29,31) or words ("exact phrase")');
     this.setInstructions([
       { command: "↑↓", purpose: "to navigate" },
       { command: "↵", purpose: "to choose a format" },
@@ -124,24 +124,25 @@ class PassageModal extends SuggestModal<Passage> {
     }
   }
 
-  getSuggestions(query: string): Passage[] {
+  getSuggestions(query: string): Passage[][] {
     const index = this.plugin.index;
     if (!index) return [];
-    const passage = index.lookup(query);
-    return passage ? [passage] : index.search(query, this.limit);
+    const passages = index.lookup(query);
+    return passages ? [passages] : index.search(query, this.limit).map((p) => [p]);
   }
 
-  renderSuggestion(p: Passage, el: HTMLElement): void {
-    el.createDiv({ text: p.ref });
-    const text = p.verses
+  renderSuggestion(list: Passage[], el: HTMLElement): void {
+    el.createDiv({ text: list.map((p) => p.ref).join("; ") });
+    const more = list.length > 1 ? `${list.length} passages · ` : "";
+    const text = more + list[0].verses
       .map((x) => cleanVerse(x.text, { smartPunctuation: true, boldQuotes: false }))
       .join(" ")
       .replace(/\*/g, "");
     el.createEl("small", { text: text.length > 220 ? text.slice(0, 220) + "…" : text });
   }
 
-  onChooseSuggestion(p: Passage): void {
-    new FormatModal(this.plugin, this.editor, p).open();
+  onChooseSuggestion(list: Passage[]): void {
+    new FormatModal(this.plugin, this.editor, list).open();
   }
 }
 
@@ -149,10 +150,10 @@ class FormatModal extends SuggestModal<(typeof FORMATS)[number]> {
   constructor(
     private plugin: InsertBiblePassagePlugin,
     private editor: Editor,
-    private passage: Passage,
+    private passages: Passage[],
   ) {
     super(plugin.app);
-    this.setPlaceholder(`Insert ${passage.ref} as…`);
+    this.setPlaceholder(`Insert ${passages.map((p) => p.ref).join("; ")} as…`);
   }
 
   getSuggestions(query: string) {
@@ -169,9 +170,9 @@ class FormatModal extends SuggestModal<(typeof FORMATS)[number]> {
 
   async onChooseSuggestion(f: (typeof FORMATS)[number]): Promise<void> {
     const s = this.plugin.settings;
-    let text = format(this.passage, f.id, s);
-    if (f.id !== "plain") {
-      // Blockquotes must start on their own line.
+    let text = formatAll(this.passages, f.id, s);
+    if (f.id !== "plain" || this.passages.length > 1) {
+      // Blockquotes and lists of passages start on their own line.
       const cur = this.editor.getCursor("from");
       if (this.editor.getLine(cur.line).slice(0, cur.ch).trim()) text = "\n\n" + text;
       text += "\n";
