@@ -2,6 +2,8 @@
 
 Quote Scripture without leaving the page. Search the Bible that's already in your vault by **reference** or by **words**, choose how the passage should look, and it's inserted at the cursor.
 
+![Insert Bible Passage demo: searching for a passage, choosing a format, and inserting it](demo.gif)
+
 1. Run **Insert Bible Passage: Insert passage** (assign it a hotkey).
 2. Type `John 3:16-17`, or `loved the world`, and press <kbd>Enter</kbd>.
 3. Choose **Plain text**, **Blockquote**, or **Long passage**.
